@@ -7,7 +7,7 @@
 | Projekttitel | BewerbungsCockpit – Bewerbungs-Tracker für Studierende |
 | Verfasser/in | Abel Ghebre |
 | GitHub-Repository | https://github.com/abelasdf/bewerbungscockpit |
-| Aktuelle App | _[folgt nach Deployment]_ |
+| Aktuelle App | https://bewerbungscockpit-abel.netlify.app |
 | Getestete Version | _[Link; Commit/Tag]_ |
 | Testzugänge | Nicht erforderlich |
 | Figma / Referenz-Mockup | https://tiny-fudge-e95c14.netlify.app (klickbares HTML-Mockup) |
