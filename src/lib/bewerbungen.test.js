@@ -75,6 +75,19 @@ describe('heuteZuTun', () => {
 		expect(liste.some((e) => e.titel === 'Alt')).toBe(false);
 	});
 
+	it('startet die Wartezeit nach dem Nachfassen neu', () => {
+		const liste = heuteZuTun(
+			[{ _id: '9', firma: 'D', status: 'beworben', datum: '2026-11-01', nachgefasstAm: '2026-11-28', termine: [] }],
+			heute
+		);
+		expect(liste).toHaveLength(0);
+		const spaeter = heuteZuTun(
+			[{ _id: '9', firma: 'D', status: 'beworben', datum: '2026-11-01', nachgefasstAm: '2026-11-20', termine: [] }],
+			heute
+		);
+		expect(spaeter[0]).toMatchObject({ art: 'nachfassen', tage: 11, nachgefasst: true });
+	});
+
 	it('erinnert erst nach 7 Tagen ans Nachfassen', () => {
 		const liste = heuteZuTun(daten, heute);
 		const nachfassen = liste.filter((e) => e.art === 'nachfassen');

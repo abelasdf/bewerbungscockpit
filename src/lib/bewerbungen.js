@@ -95,7 +95,7 @@ export function isoDatum(d) {
  */
 export function heuteZuTun(bewerbungen, heute) {
 	const heuteIso = isoDatum(heute);
-	/** @type {Array<{ id: string, art: 'termin' | 'nachfassen', titel: string, firma: string, datum: string, zeit?: string, tage?: number }>} */
+	/** @type {Array<{ id: string, art: 'termin' | 'nachfassen', titel: string, firma: string, datum: string, zeit?: string, tage?: number, nachgefasst?: boolean }>} */
 	const liste = [];
 
 	for (const b of bewerbungen) {
@@ -105,9 +105,11 @@ export function heuteZuTun(bewerbungen, heute) {
 			}
 		}
 		if (b.status === 'beworben' && b.datum) {
-			const tage = tageSeit(b.datum, heute);
+			// Nach dem Nachfassen beginnt die Wartezeit von vorne
+			const seit = b.nachgefasstAm && b.nachgefasstAm > b.datum ? b.nachgefasstAm : b.datum;
+			const tage = tageSeit(seit, heute);
 			if (tage >= NACHFASSEN_NACH_TAGEN) {
-				liste.push({ id: b._id, art: 'nachfassen', titel: 'Nachfassen', firma: b.firma, datum: '', tage });
+				liste.push({ id: b._id, art: 'nachfassen', titel: 'Nachfassen', firma: b.firma, datum: '', tage, nachgefasst: !!b.nachgefasstAm });
 			}
 		}
 	}
