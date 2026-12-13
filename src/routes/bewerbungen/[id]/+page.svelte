@@ -1,6 +1,5 @@
 <script>
 	import { enhance } from '$app/forms';
-	import StatusBadge from '#lib/components/StatusBadge.svelte';
 	import { STATUS, STATUS_LABEL, datumFormat, tageSeit, isoDatum } from '#lib/bewerbungen.js';
 
 	/** @type {{ data: { bewerbung: any }, form: any }} */
@@ -8,6 +7,8 @@
 
 	let b = $derived(data.bewerbung);
 	let terminOffen = $state(false);
+	/** @type {number | null} */
+	let terminLoeschenIndex = $state(null);
 	let loeschenOffen = $state(false);
 	let wartetSeit = $derived(b.status === 'beworben' && b.datum ? tageSeit(b.datum, new Date()) : null);
 
@@ -18,7 +19,7 @@
 
 <svelte:head><title>{b.firma} – BewerbungsCockpit</title></svelte:head>
 
-<p><a href="/" class="btn small">← Alle Bewerbungen</a></p>
+<p><a href="/" class="btn small">← Zur Übersicht</a></p>
 
 <div class="kopf">
 	<div>
@@ -26,8 +27,7 @@
 		<p class="sub">{b.stelle}</p>
 	</div>
 	<form method="POST" action="?/status" class="row" use:enhance>
-		<StatusBadge status={b.status} />
-		<label for="status" class="sr-only">Status ändern</label>
+		<label for="status" class="statuslabel">Status</label>
 		<select id="status" name="status" value={b.status} onchange={(e) => e.currentTarget.form?.requestSubmit()}>
 			{#each STATUS as s (s)}<option value={s}>{STATUS_LABEL[s]}</option>{/each}
 		</select>
@@ -45,6 +45,15 @@
 					{datumFormat(b.datum)}
 					{#if wartetSeit !== null}<span class="hint">(vor {wartetSeit} Tagen)</span>{/if}
 				</dd>
+				{#if b.status === 'beworben'}
+					<dt>Nachgefasst</dt>
+					<dd class="row">
+						<span>{b.nachgefasstAm ? datumFormat(b.nachgefasstAm) : 'noch nicht'}</span>
+						<form method="POST" action="?/nachgefasst" use:enhance>
+							<button class="btn small">✓ Heute nachgefasst</button>
+						</form>
+					</dd>
+				{/if}
 				<dt>Kontaktperson</dt><dd>{b.kontakt || '–'}</dd>
 				<dt>Lebenslauf</dt><dd>{b.cv || '–'}</dd>
 				<dt>Inserat</dt>
@@ -72,10 +81,15 @@
 						<li>
 							<span>{t.titel}</span>
 							<span class="hint">{datumFormat(t.datum)}{t.zeit ? `, ${t.zeit}` : ''}</span>
-							<form method="POST" action="?/terminLoeschen" use:enhance>
-								<input type="hidden" name="index" value={i} />
-								<button class="x" aria-label="Termin {t.titel} löschen">×</button>
-							</form>
+							{#if terminLoeschenIndex === i}
+								<form method="POST" action="?/terminLoeschen" use:enhance={() => { return async ({ update }) => { terminLoeschenIndex = null; await update(); }; }} class="row mini">
+									<input type="hidden" name="index" value={i} />
+									<button class="btn danger small">Löschen</button>
+									<button type="button" class="btn small" onclick={() => (terminLoeschenIndex = null)}>Nein</button>
+								</form>
+							{:else}
+								<button class="x" aria-label="Termin {t.titel} löschen" onclick={() => (terminLoeschenIndex = i)}>×</button>
+							{/if}
 						</li>
 					{/each}
 				</ul>
@@ -145,6 +159,7 @@
 	.zwei { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
 	.confirm { background: var(--bad-bg); border: 1px solid #efb7b2; border-radius: 10px; padding: 12px; margin-top: 12px; }
 	.confirm p { margin: 4px 0 10px; }
-	.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+	.statuslabel { margin: 0; font-size: 13px; color: var(--muted); }
+	.mini { gap: 4px; flex-wrap: nowrap; }
 	@media (max-width: 760px) { .grid { grid-template-columns: 1fr; } dl { grid-template-columns: 1fr; } }
 </style>

@@ -9,7 +9,7 @@
 
 <svelte:head><title>Bearbeiten – {data.bewerbung.firma}</title></svelte:head>
 
-<p><a href="/bewerbungen/{data.bewerbung._id}" class="btn small">← Zurück</a></p>
+<p><a href="/bewerbungen/{data.bewerbung._id}" class="btn small">← Zurück zur Bewerbung</a></p>
 <h1>Bewerbung bearbeiten</h1>
 <p class="sub">{data.bewerbung.firma} · {data.bewerbung.stelle}</p>
 

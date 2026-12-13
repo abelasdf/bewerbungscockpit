@@ -6,9 +6,19 @@
 	let { werte, fehler = {}, abbrechenHref, submitText } = $props();
 
 	let sendet = $state(false);
+	/** @type {HTMLFormElement | undefined} */
+	let formEl = $state();
+
+	// Nach einem Fehler direkt ins erste fehlerhafte Feld springen
+	$effect(() => {
+		if (Object.keys(fehler).length && formEl) {
+			/** @type {HTMLElement | null} */ (formEl.querySelector('[aria-invalid="true"]'))?.focus();
+		}
+	});
 </script>
 
 <form
+	bind:this={formEl}
 	method="POST"
 	class="box"
 	novalidate

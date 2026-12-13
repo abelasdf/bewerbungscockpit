@@ -11,7 +11,7 @@
 
 <svelte:head><title>Neue Bewerbung – BewerbungsCockpit</title></svelte:head>
 
-<p><a href="/" class="btn small">← Zurück</a></p>
+<p><a href="/" class="btn small">← Zur Übersicht</a></p>
 <h1>Neue Bewerbung</h1>
 <p class="sub">Pflichtfelder: Firma und Stelle. Alles andere kannst du später ergänzen.</p>
 

@@ -1,6 +1,6 @@
 import db from '#lib/server/db.js';
 import { error, fail, redirect } from '@sveltejs/kit';
-import { STATUS, terminAusFormular } from '#lib/bewerbungen.js';
+import { STATUS, terminAusFormular, isoDatum } from '#lib/bewerbungen.js';
 
 export async function load({ params }) {
 	const bewerbung = await db.getBewerbung(params.id);
@@ -13,7 +13,7 @@ export const actions = {
 		const status = String((await request.formData()).get('status') ?? '');
 		if (!STATUS.includes(status)) return fail(400, { statusFehler: 'Ungültiger Status.' });
 		await db.setStatus(params.id, status);
-		redirect(303, `/bewerbungen/${params.id}?ok=status`);
+		redirect(303, `/bewerbungen/${params.id}?ok=status_${status}`);
 	},
 
 	termin: async ({ request, params }) => {
@@ -22,7 +22,10 @@ export const actions = {
 		await db.addTermin(params.id, termin);
 		// Ein Termin bedeutet meistens: Einladung zum Interview erhalten
 		const b = await db.getBewerbung(params.id);
-		if (b?.status === 'beworben') await db.setStatus(params.id, 'interview');
+		if (b?.status === 'beworben') {
+			await db.setStatus(params.id, 'interview');
+			redirect(303, `/bewerbungen/${params.id}?ok=termin_interview`);
+		}
 		redirect(303, `/bewerbungen/${params.id}?ok=termin`);
 	},
 
@@ -30,6 +33,11 @@ export const actions = {
 		const index = Number((await request.formData()).get('index'));
 		await db.deleteTermin(params.id, index);
 		redirect(303, `/bewerbungen/${params.id}?ok=termin_geloescht`);
+	},
+
+	nachgefasst: async ({ params }) => {
+		await db.updateBewerbung(params.id, { nachgefasstAm: isoDatum(new Date()) });
+		redirect(303, `/bewerbungen/${params.id}?ok=nachgefasst`);
 	},
 
 	loeschen: async ({ params }) => {
